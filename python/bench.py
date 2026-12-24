@@ -117,6 +117,17 @@ def map_aggregate(n: int) -> int:
     return total
 
 
+def map_large(n: int, buckets: int) -> int:
+    table: dict[int, int] = {}
+    for i in range(n):
+        k = (i * 4099) % buckets
+        table[k] = (table.get(k, 0) + i + 1) % MOD
+    total = 0
+    for k in range(buckets):
+        total = (total + table.get(k, 0)) % MOD
+    return total
+
+
 def measure(name: str, expected: int, work):
     warm = work()
     assert warm == expected, f"checksum mismatch for {name}: {warm} != {expected}"
@@ -138,3 +149,4 @@ if __name__ == "__main__":
     measure("struct_update", 506498624, lambda: struct_update(50000))
     measure("list_pipeline", 299980000, lambda: list_pipeline(20000))
     measure("map_aggregate", 200010000, lambda: map_aggregate(20000))
+    measure("map_large", 250024993, lambda: map_large(50000, 4096))

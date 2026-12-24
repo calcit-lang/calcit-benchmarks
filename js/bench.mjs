@@ -100,6 +100,20 @@ function mapAggregate(n) {
   return total;
 }
 
+function mapLarge(n, buckets) {
+  const table = new Map();
+  for (let i = 0; i < n; i++) {
+    const k = (i * 4099) % buckets;
+    const prev = table.get(k) ?? 0;
+    table.set(k, (prev + i + 1) % MOD);
+  }
+  let total = 0;
+  for (let k = 0; k < buckets; k++) {
+    total = (total + (table.get(k) ?? 0)) % MOD;
+  }
+  return total;
+}
+
 function measure(name, expected, work) {
   const warm = work();
   if (warm !== expected) {
@@ -125,3 +139,4 @@ measure("adt_eval", 66970, () => adtEval(14));
 measure("struct_update", 506498624, () => structUpdate(50000));
 measure("list_pipeline", 299980000, () => listPipeline(20000));
 measure("map_aggregate", 200010000, () => mapAggregate(20000));
+measure("map_large", 250024993, () => mapLarge(50000, 4096));

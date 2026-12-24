@@ -121,6 +121,20 @@ fn map_aggregate(n: i64) -> i64 {
     total
 }
 
+fn map_large(n: i64, buckets: i64) -> i64 {
+    let mut table: HashMap<i64, i64> = HashMap::new();
+    for i in 0..n {
+        let k = (i * 4099) % buckets;
+        let prev = *table.get(&k).unwrap_or(&0);
+        table.insert(k, (prev + i + 1) % MOD);
+    }
+    let mut total: i64 = 0;
+    for k in 0..buckets {
+        total = (total + *table.get(&k).unwrap_or(&0)) % MOD;
+    }
+    total
+}
+
 fn measure<F: Fn() -> i64>(name: &str, expected: i64, work: F) {
     let warm = std::hint::black_box(work());
     assert_eq!(warm, expected, "checksum mismatch for {name}");
@@ -146,4 +160,7 @@ fn main() {
     measure("struct_update", 506_498_624, || struct_update(std::hint::black_box(50_000)));
     measure("list_pipeline", 299_980_000, || list_pipeline(std::hint::black_box(20_000)));
     measure("map_aggregate", 200_010_000, || map_aggregate(std::hint::black_box(20_000)));
+    measure("map_large", 250_024_993, || {
+        map_large(std::hint::black_box(50_000), std::hint::black_box(4_096))
+    });
 }

@@ -18,6 +18,7 @@ const WORKLOADS = [
   { id: "struct_update", label: "struct_update(50k)", expected: 506498624, mbExport: "run_struct" },
   { id: "list_pipeline", label: "list_pipeline(20k)", expected: 299980000, mbExport: "run_list" },
   { id: "map_aggregate", label: "map_aggregate(20k)", expected: 200010000, mbExport: "run_map" },
+  { id: "map_large", label: "map_large(50k,4096)", expected: 250024993, mbExport: "run_map_large" },
 ];
 
 const args = process.argv.slice(2);
@@ -150,6 +151,7 @@ if (shouldRun("calcit-js")) {
     struct_update: () => mod.struct_update(50000),
     list_pipeline: () => mod.list_pipeline(20000),
     map_aggregate: () => mod.map_aggregate(20000),
+    map_large: () => mod.map_large(50000, 4096),
   });
   targets.push({ id: "calcit-js", label: "Calcit JS (V8)", results });
 }

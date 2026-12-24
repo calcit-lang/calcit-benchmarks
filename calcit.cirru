@@ -171,6 +171,7 @@
             measure-one |struct_update 506498624 $ fn () $ struct-update 50000
             measure-one |list_pipeline 299980000 $ fn () $ list-pipeline 20000
             measure-one |map_aggregate 200010000 $ fn () $ map-aggregate 20000
+            measure-one |map_large 250024993 $ fn () $ map-large 50000 4096
             , &unit
           :schema $ quote $ Fn (-> Unit) (:features :io)
         'map-aggregate $ %{} 'CodeEntry
@@ -196,6 +197,31 @@
           :tests $ [] $ %{} 'TestEntry (:name |small)
             :code $ quote $ do
               assert= 500500 $ map-aggregate 1000
+            :tags $ #{} :bench :unit
+        'map-large $ %{} 'CodeEntry
+          :code $ quote $ defn map-large (n buckets)
+            let
+                init-map $ {}
+                table $ loop
+                    i 0
+                    acc init-map
+                  if (>= i n) acc $ let
+                      k $ .rem (* i 4099) buckets
+                      prev $ .unwrap-or (.get acc k) 0
+                      next-val $ .rem (+ prev i 1) 1000000007
+                    recur (+ i 1) (.assoc acc k next-val)
+              loop
+                  k 0
+                  total 0
+                if (>= k buckets) total $ recur (+ k 1)
+                  .rem
+                    + total $ .unwrap-or (.get table k) 0
+                    , 1000000007
+          :schema $ quote $ Fn Number Number (-> Number)
+          :tests $ [] $ %{} 'TestEntry (:name |large-buckets)
+            :code $ quote $ do
+              assert= 180300 $ map-large 600 128
+              assert= 500500 $ map-large 1000 512
             :tags $ #{} :bench :unit
         'measure-one $ %{} 'CodeEntry
           :code $ quote $ defn measure-one (name expected work)
