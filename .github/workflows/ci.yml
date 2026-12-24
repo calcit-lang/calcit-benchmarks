@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request: {}
+
+permissions:
+  contents: read
+
+jobs:
+  bench-check:
+    name: Verify Calcit & Multi-Language Benchmarks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version: "24"
+
+      - name: Enable Corepack
+        run: |
+          corepack enable
+          corepack prepare yarn@4.18.0 --activate
+
+      - name: Setup Python 3
+        uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Setup Go
+        uses: actions/setup-go@v7.1.0
+        with:
+          go-version: "1.23.0"
+
+      - name: Verify Rust toolchain
+        run: |
+          if ! command -v rustc >/dev/null 2>&1; then
+            rustup default stable
+          fi
+          rustc --version
+
+      - name: Setup Calcit
+        uses: calcit-lang/setup-calcit@v1.5.4
+        with:
+          tools: calcit
+          deps-file: deps.cirru
+
+      - name: Install JS dependencies
+        run: yarn install --immutable
+
+      - name: Check snapshot formatting
+        run: |
+          calcit calcit.cirru edit format
+          git diff --exit-code --quiet -- calcit.cirru
+
+      - name: Verify Calcit static checks and cross-backend tests
+        run: yarn test:calcit
+
+      - name: Run available multi-language benchmarks
+        run: node run.mjs

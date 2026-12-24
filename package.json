@@ -1,0 +1,15 @@
+{
+  "name": "calcit-benchmarks",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "yarn@4.18.0",
+  "dependencies": {
+    "@calcit/procs": "0.78.0"
+  },
+  "scripts": {
+    "bench": "node run.mjs",
+    "bench:json": "node run.mjs --json",
+    "test:calcit": "calcit calcit.cirru --check-only --all-defs --include-tests && calcit calcit.cirru test --backend native,js,wasm --require-match"
+  }
+}

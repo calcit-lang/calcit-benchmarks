@@ -1,0 +1,8 @@
+node_modules/
+.yarn/
+target/
+js-out/
+.calcit/
+moonbit/_build/
+moonbit/.mooncakes/
+.DS_Store
