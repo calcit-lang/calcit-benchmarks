@@ -125,6 +125,19 @@ func mapAggregate(n int64) int64 {
 	return total
 }
 
+func mapLarge(n, buckets int64) int64 {
+	table := make(map[int64]int64)
+	for i := int64(0); i < n; i++ {
+		k := (i * 4099) % buckets
+		table[k] = (table[k] + i + 1) % mod
+	}
+	var total int64
+	for k := int64(0); k < buckets; k++ {
+		total = (total + table[k]) % mod
+	}
+	return total
+}
+
 func measure(name string, expected int64, work func() int64) {
 	if got := work(); got != expected {
 		panic(fmt.Sprintf("checksum mismatch for %s: %d != %d", name, got, expected))
@@ -150,4 +163,5 @@ func main() {
 	measure("struct_update", 506498624, func() int64 { return structUpdate(50000) })
 	measure("list_pipeline", 299980000, func() int64 { return listPipeline(20000) })
 	measure("map_aggregate", 200010000, func() int64 { return mapAggregate(20000) })
+	measure("map_large", 250024993, func() int64 { return mapLarge(50000, 4096) })
 }

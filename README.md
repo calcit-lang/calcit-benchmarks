@@ -7,7 +7,7 @@
 > - **职责**：独立维护 Calcit 多后端（WASI 0.3 Perceus RC、Typed Core JS、Native 解释器）与新生代/主流编程语言（Rust、MoonBit、Go、Node.js V8、Python 3）在统一算法与确定性校验和下的对照代码、运行脚本及历史评测记录（`results/`）。
 > - **非职责**：Calcit 编译器、运行时与三端语义一致性门禁的唯一事实来源仍位于主仓库 [`calcit-lang/calcit`](https://github.com/calcit-lang/calcit)（主仓库仅保留针对 Calcit 自身的回归测试，不存放其他语言的对照代码或评测报告）。
 
-## 6 个基准负载
+## 7 个基准负载
 
 Calcit 实现位于根目录 `calcit.cirru`，每个负载均具备显式静态类型签名与定义级 `:tests`：
 
@@ -18,7 +18,8 @@ Calcit 实现位于根目录 `calcit.cirru`，每个负载均具备显式静态�
 | `adt_eval` | `depth = 14` | `66970` | 递归代数数据类型（`defenum`）、穷尽 `match` 与堆对象分配/回收（Perceus RC / GC / `Box`） |
 | `struct_update` | `n = 50,000` | `506498624` | 不可变 6 字段名义结构体（`defstruct`）分配与字段读取 |
 | `list_pipeline` | `n = 20,000` | `299980000` | 持久化不可变 `List` 构建（含线性循环 COW）与高阶 `.filter` / `.map` / `.fold` |
-| `map_aggregate` | `n = 20,000` | `200010000` | 持久化 `Map` 读写聚合（256 桶，含线性循环 COW）与 `Option` 解包 |
+| `map_aggregate` | `n = 20,000`（256 桶） | `200010000` | 中等规模持久化 `Map` 读写聚合与 `Option` 解包 |
+| `map_large` | `n = 50,000`（4,096 桶） | `250024993` | 大键集持久化 `Map` 哈希桶扩容、随机查找与原地写时复制吞吐 |
 
 ## 运行与验证命令
 
@@ -41,16 +42,17 @@ CALCIT_BIN=/path/to/calcit node run.mjs --only=calcit-wasi,calcit-js,moonbit-was
 
 ## 最新实测基线（Apple M5 Max，2026-12-24）
 
-完整原始输出与 JSON 记录见 `results/2026-12-24-m5-max-post-cow.md` 与 `results/2026-12-24-m5-max-post-cow.json`（含 [`calcit#3797`](https://github.com/calcit-lang/calcit/pull/3797) 线性循环集合累加器 COW 特化；优化前基线对照保存在 `results/2026-12-24-m5-max-baseline.{md,json}`，单位 `ms`，越低越好，1 次热身 + 5 次采样取中位数）：
+完整原始输出与 JSON 记录见 `results/2026-12-24-m5-max-post-wasm-hash.md` 与 `results/2026-12-24-m5-max-post-wasm-hash.json`（含 [`calcit#3797`](https://github.com/calcit-lang/calcit/pull/3797) 线性循环集合累加器 COW 特化与 [`calcit#3798`](https://github.com/calcit-lang/calcit/pull/3798) Perceus WASM `Map`/`Set` 开放寻址哈希桶索引、融合 `.unwrap-or (.get m k)` 及常量除数求余快速路径；历史阶段基线保存在 `results/2026-12-24-m5-max-baseline.{md,json}` 与 `results/2026-12-24-m5-max-post-cow.{md,json}`，单位 `ms`，越低越好，1 次热身 + 5 次采样取中位数）：
 
 | Workload | Calcit WASI 0.3 | Calcit JS (V8) | Calcit Native | Rust (-O) | MoonBit WASM-GC | MoonBit JS (V8) | Go | JS (Node V8) | Python 3 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `fib_recursive(32)` | 9.26 | 10.31 | 1749.55 | 4.65 | 5.46 | 24.58 | 4.84 | 10.60 | 156.88 |
-| `sum_loop(200k)` | 1.21 | 0.573 | 298.75 | 0.697 | 0.543 | 0.745 | 0.637 | 0.594 | 6.91 |
-| `adt_eval(14)` | 0.023 | 0.049 | 3.12 | 0.043 | 0.013 | 0.171 | 0.021 | 0.028 | 0.417 |
-| `struct_update(50k)` | 0.601 | 0.929 | 154.51 | 0.194 | 0.268 | 0.955 | 0.391 | 0.318 | 14.39 |
-| `list_pipeline(20k)` | 0.241 | 0.287 | 44.86 | 0.062 | 0.196 | 1.65 | 0.054 | 0.277 | 0.857 |
-| `map_aggregate(20k)` | 2.83 | 0.268 | 51.08 | 0.270 | 0.358 | 1.33 | 0.181 | 0.210 | 1.24 |
+| `fib_recursive(32)` | 9.30 | 10.53 | 1746.30 | 5.19 | 4.84 | 23.63 | 6.74 | 10.38 | 154.20 |
+| `sum_loop(200k)` | 1.22 | 0.573 | 301.84 | 0.700 | 0.523 | 0.746 | 0.818 | 0.583 | 6.90 |
+| `adt_eval(14)` | 0.022 | 0.060 | 3.15 | 0.045 | 0.013 | 0.172 | 0.026 | 0.028 | 0.412 |
+| `struct_update(50k)` | 0.453 | 0.856 | 154.53 | 0.209 | 0.258 | 0.961 | 0.524 | 0.342 | 14.60 |
+| `list_pipeline(20k)` | 0.232 | 0.307 | 45.20 | 0.061 | 0.189 | 1.03 | 0.069 | 0.264 | 0.771 |
+| `map_aggregate(20k)` | 0.319 | 0.274 | 51.56 | 0.292 | 0.343 | 1.30 | 0.227 | 0.206 | 1.24 |
+| `map_large(50k,4096)` | 0.952 | 0.802 | 143.05 | 0.827 | 0.952 | 4.09 | 1.03 | 0.644 | 3.52 |
 
 ## 限制
 

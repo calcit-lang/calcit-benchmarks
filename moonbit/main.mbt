@@ -114,6 +114,24 @@ pub fn map_aggregate(n : Int64) -> Int64 {
   total
 }
 
+pub fn map_large(n : Int64, buckets : Int64) -> Int64 {
+  let table : Map[Int64, Int64] = Map::new()
+  let mut i = 0L
+  while i < n {
+    let k = i * 4099L % buckets
+    let prev = table.get(k).unwrap_or(0L)
+    table[k] = (prev + i + 1L) % MOD
+    i = i + 1L
+  }
+  let mut total = 0L
+  let mut k = 0L
+  while k < buckets {
+    total = (total + table.get(k).unwrap_or(0L)) % MOD
+    k = k + 1L
+  }
+  total
+}
+
 pub fn run_fib() -> Double {
   fib_recursive(32L).to_double()
 }
@@ -136,4 +154,8 @@ pub fn run_list() -> Double {
 
 pub fn run_map() -> Double {
   map_aggregate(20000L).to_double()
+}
+
+pub fn run_map_large() -> Double {
+  map_large(50000L, 4096L).to_double()
 }
