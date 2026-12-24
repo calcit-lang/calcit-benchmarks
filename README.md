@@ -1,6 +1,6 @@
 # calcit-benchmarks（实验性跨语言与跨后端微基准）
 
-在 [Calcit Viewer](https://repo.calcit-lang.org/calcit-viewer/?repo=calcit-lang/calcit-benchmarks) 中在线浏览本仓库的 `calcit.cirru` 源码。
+在 <a href="https://repo.calcit-lang.org/calcit-viewer/?repo=calcit-lang/calcit-benchmarks" target="_blank" rel="noopener noreferrer">Calcit Viewer</a> 中在线浏览本仓库的 `calcit.cirru` 源码。
 
 > **状态与定位**：`experimental`（实验性微基准对比仓库，**非生产性能结论**，不随业务功能发布库版本）。
 >
