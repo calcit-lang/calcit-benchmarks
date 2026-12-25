@@ -48,7 +48,7 @@ jobs:
           rustc --version
 
       - name: Setup Calcit
-        uses: calcit-lang/setup-calcit@v1.5.4
+        uses: calcit-lang/setup-calcit@v1.6.1
         with:
           tools: calcit
           deps-file: deps.cirru
