@@ -40,19 +40,19 @@ yarn bench:json
 CALCIT_BIN=/path/to/calcit node run.mjs --only=calcit-wasi,calcit-js,moonbit-wasm-gc,moonbit-js,rust
 ```
 
-## 最新实测基线（Apple M5 Max，2026-12-24）
+## 最新实测基线（Apple M5 Max，2026-12-26）
 
-完整原始输出与 JSON 记录见 `results/2026-12-24-m5-max-post-wasm-hash.md` 与 `results/2026-12-24-m5-max-post-wasm-hash.json`（含 [`calcit#3797`](https://github.com/calcit-lang/calcit/pull/3797) 线性循环集合累加器 COW 特化与 [`calcit#3798`](https://github.com/calcit-lang/calcit/pull/3798) Perceus WASM `Map`/`Set` 开放寻址哈希桶索引、融合 `.unwrap-or (.get m k)` 及常量除数求余快速路径；历史阶段基线保存在 `results/2026-12-24-m5-max-baseline.{md,json}` 与 `results/2026-12-24-m5-max-post-cow.{md,json}`，单位 `ms`，越低越好，1 次热身 + 5 次采样取中位数）：
+完整原始输出与 JSON 记录见 `results/2026-12-26-m5-max-0.80.x-post-js-native.md` 与 `results/2026-12-26-m5-max-0.80.x-post-js-native.json`（含 [`calcit#3808`](https://github.com/calcit-lang/calcit/pull/3808) Perceus WASM / Typed JS 循环与结构体热路径优化、[`calcit#3817`](https://github.com/calcit-lang/calcit/pull/3817) Typed Core JS `Map` 单次查找 + `let` 绑定 `loop` 展开 + `List` 高阶内联，以及 [`calcit#3818`](https://github.com/calcit-lang/calcit/pull/3818) Native 解释器零分配惰性调用栈与连续作用域复用；历史阶段基线保存在 `results/2026-12-24-m5-max-*.{md,json}`，单位 `ms`，越低越好，1 次热身 + 5 次采样取中位数）：
 
 | Workload | Calcit WASI 0.3 | Calcit JS (V8) | Calcit Native | Rust (-O) | MoonBit WASM-GC | MoonBit JS (V8) | Go | JS (Node V8) | Python 3 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `fib_recursive(32)` | 9.30 | 10.53 | 1746.30 | 5.19 | 4.84 | 23.63 | 6.74 | 10.38 | 154.20 |
-| `sum_loop(200k)` | 1.22 | 0.573 | 301.84 | 0.700 | 0.523 | 0.746 | 0.818 | 0.583 | 6.90 |
-| `adt_eval(14)` | 0.022 | 0.060 | 3.15 | 0.045 | 0.013 | 0.172 | 0.026 | 0.028 | 0.412 |
-| `struct_update(50k)` | 0.453 | 0.856 | 154.53 | 0.209 | 0.258 | 0.961 | 0.524 | 0.342 | 14.60 |
-| `list_pipeline(20k)` | 0.232 | 0.307 | 45.20 | 0.061 | 0.189 | 1.03 | 0.069 | 0.264 | 0.771 |
-| `map_aggregate(20k)` | 0.319 | 0.274 | 51.56 | 0.292 | 0.343 | 1.30 | 0.227 | 0.206 | 1.24 |
-| `map_large(50k,4096)` | 0.952 | 0.802 | 143.05 | 0.827 | 0.952 | 4.09 | 1.03 | 0.644 | 3.52 |
+| `fib_recursive(32)` | 10.09 | 11.09 | 436.58 | 3.21 | 5.15 | 25.16 | 4.57 | 11.03 | 166.82 |
+| `sum_loop(200k)` | 0.604 | 0.609 | 15.16 | 0.515 | 0.561 | 0.802 | 0.655 | 0.640 | 7.46 |
+| `adt_eval(14)` | 0.024 | 0.042 | 0.529 | 0.031 | 0.014 | 0.180 | 0.022 | 0.045 | 0.440 |
+| `struct_update(50k)` | 0.395 | 0.335 | 40.66 | 0.154 | 0.272 | 1.06 | 0.419 | 0.344 | 15.65 |
+| `list_pipeline(20k)` | 0.166 | 0.204 | 6.08 | 0.044 | 0.236 | 1.76 | 0.063 | 0.273 | 0.843 |
+| `map_aggregate(20k)` | 0.299 | 0.284 | 10.36 | 0.214 | 0.361 | 1.47 | 0.201 | 0.227 | 1.32 |
+| `map_large(50k,4096)` | 0.980 | 0.886 | 32.77 | 0.609 | 1.02 | 4.68 | 0.883 | 0.720 | 3.81 |
 
 ## 限制
 
