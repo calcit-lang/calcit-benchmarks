@@ -1,0 +1,492 @@
+{
+  "environment": {
+    "platform": "darwin arm64",
+    "cpu": "Apple M5 Max",
+    "cores": 18,
+    "calcit": "0.80.5",
+    "node": "v24.4.1",
+    "wasmtime": "wasmtime 50.0.0 (ebe5e8df1 2026-10-20)",
+    "rustc": "rustc 1.94.0 (4a4ef493e 2026-03-02)",
+    "moon": "moon 0.1.20261126 (ccd306a 2026-11-26)",
+    "go": "go version go1.23.0 darwin/arm64",
+    "python3": "Python 3.13.3"
+  },
+  "workloads": [
+    {
+      "id": "fib_recursive",
+      "label": "fib_recursive(32)",
+      "expected": 2178309,
+      "mbExport": "run_fib"
+    },
+    {
+      "id": "sum_loop",
+      "label": "sum_loop(200k)",
+      "expected": 999899587,
+      "mbExport": "run_sum"
+    },
+    {
+      "id": "adt_eval",
+      "label": "adt_eval(14)",
+      "expected": 66970,
+      "mbExport": "run_adt"
+    },
+    {
+      "id": "struct_update",
+      "label": "struct_update(50k)",
+      "expected": 506498624,
+      "mbExport": "run_struct"
+    },
+    {
+      "id": "list_pipeline",
+      "label": "list_pipeline(20k)",
+      "expected": 299980000,
+      "mbExport": "run_list"
+    },
+    {
+      "id": "map_aggregate",
+      "label": "map_aggregate(20k)",
+      "expected": 200010000,
+      "mbExport": "run_map"
+    },
+    {
+      "id": "map_large",
+      "label": "map_large(50k,4096)",
+      "expected": 250024993,
+      "mbExport": "run_map_large"
+    }
+  ],
+  "targets": [
+    {
+      "id": "calcit-wasi",
+      "label": "Calcit WASI 0.3",
+      "results": {
+        "fib_recursive": {
+          "median_ms": 9.859000000000002,
+          "min_ms": 9.824458,
+          "max_ms": 9.883374999999994,
+          "checksum": 2178309
+        },
+        "sum_loop": {
+          "median_ms": 0.5647499999999965,
+          "min_ms": 0.564667,
+          "max_ms": 0.5682920000000067,
+          "checksum": 999899587
+        },
+        "adt_eval": {
+          "median_ms": 0.022500000000000853,
+          "min_ms": 0.022291000000002725,
+          "max_ms": 0.022624999999997897,
+          "checksum": 66970
+        },
+        "struct_update": {
+          "median_ms": 0.15124999999999744,
+          "min_ms": 0.15116599999999636,
+          "max_ms": 0.15558300000000003,
+          "checksum": 506498624
+        },
+        "list_pipeline": {
+          "median_ms": 0.1332919999999902,
+          "min_ms": 0.12779199999999946,
+          "max_ms": 0.135832999999991,
+          "checksum": 299980000
+        },
+        "map_aggregate": {
+          "median_ms": 0.19004200000000537,
+          "min_ms": 0.18958299999999895,
+          "max_ms": 0.19541699999999196,
+          "checksum": 200010000
+        },
+        "map_large": {
+          "median_ms": 0.6147500000000008,
+          "min_ms": 0.6068750000000023,
+          "max_ms": 0.6607920000000007,
+          "checksum": 250024993
+        }
+      }
+    },
+    {
+      "id": "calcit-js",
+      "label": "Calcit JS (V8)",
+      "results": {
+        "fib_recursive": {
+          "median_ms": 11.0247,
+          "min_ms": 10.8564,
+          "max_ms": 11.1501,
+          "checksum": 2178309
+        },
+        "sum_loop": {
+          "median_ms": 0.5861,
+          "min_ms": 0.5762,
+          "max_ms": 0.6119,
+          "checksum": 999899587
+        },
+        "adt_eval": {
+          "median_ms": 0.0411,
+          "min_ms": 0.0372,
+          "max_ms": 0.1027,
+          "checksum": 66970
+        },
+        "struct_update": {
+          "median_ms": 0.325,
+          "min_ms": 0.3014,
+          "max_ms": 0.4041,
+          "checksum": 506498624
+        },
+        "list_pipeline": {
+          "median_ms": 0.1987,
+          "min_ms": 0.1378,
+          "max_ms": 0.3314,
+          "checksum": 299980000
+        },
+        "map_aggregate": {
+          "median_ms": 0.277,
+          "min_ms": 0.2718,
+          "max_ms": 0.3761,
+          "checksum": 200010000
+        },
+        "map_large": {
+          "median_ms": 0.8553,
+          "min_ms": 0.768,
+          "max_ms": 0.9153,
+          "checksum": 250024993
+        }
+      }
+    },
+    {
+      "id": "calcit-native",
+      "label": "Calcit Native",
+      "results": {
+        "fib_recursive": {
+          "median_ms": 424.58799999999997,
+          "min_ms": 423.666,
+          "max_ms": 425.5260000000003,
+          "checksum": 2178309
+        },
+        "sum_loop": {
+          "median_ms": 15.817000000000007,
+          "min_ms": 15.615999999999985,
+          "max_ms": 15.932999999999993,
+          "checksum": 999899587
+        },
+        "adt_eval": {
+          "median_ms": 0.5180000000000291,
+          "min_ms": 0.49299999999993815,
+          "max_ms": 0.5370000000002619,
+          "checksum": 66970
+        },
+        "struct_update": {
+          "median_ms": 39.20400000000018,
+          "min_ms": 39.11400000000003,
+          "max_ms": 39.2170000000001,
+          "checksum": 506498624
+        },
+        "list_pipeline": {
+          "median_ms": 6.195999999999913,
+          "min_ms": 6.150000000000091,
+          "max_ms": 6.205999999999676,
+          "checksum": 299980000
+        },
+        "map_aggregate": {
+          "median_ms": 10.333000000000084,
+          "min_ms": 10.148999999999887,
+          "max_ms": 10.45199999999977,
+          "checksum": 200010000
+        },
+        "map_large": {
+          "median_ms": 34.09999999999991,
+          "min_ms": 33.802999999999884,
+          "max_ms": 34.22799999999961,
+          "checksum": 250024993
+        }
+      }
+    },
+    {
+      "id": "rust",
+      "label": "Rust (-O)",
+      "results": {
+        "fib_recursive": {
+          "median_ms": 3.6217,
+          "min_ms": 3.358,
+          "max_ms": 3.8665,
+          "checksum": 2178309
+        },
+        "sum_loop": {
+          "median_ms": 0.5426,
+          "min_ms": 0.539,
+          "max_ms": 0.5467,
+          "checksum": 999899587
+        },
+        "adt_eval": {
+          "median_ms": 0.0344,
+          "min_ms": 0.0342,
+          "max_ms": 0.0347,
+          "checksum": 66970
+        },
+        "struct_update": {
+          "median_ms": 0.1621,
+          "min_ms": 0.162,
+          "max_ms": 0.1669,
+          "checksum": 506498624
+        },
+        "list_pipeline": {
+          "median_ms": 0.046,
+          "min_ms": 0.0446,
+          "max_ms": 0.0494,
+          "checksum": 299980000
+        },
+        "map_aggregate": {
+          "median_ms": 0.2257,
+          "min_ms": 0.2247,
+          "max_ms": 0.2492,
+          "checksum": 200010000
+        },
+        "map_large": {
+          "median_ms": 0.6477,
+          "min_ms": 0.5935,
+          "max_ms": 0.655,
+          "checksum": 250024993
+        }
+      }
+    },
+    {
+      "id": "moonbit-wasm-gc",
+      "label": "MoonBit WASM-GC",
+      "results": {
+        "fib_recursive": {
+          "median_ms": 5.1176,
+          "min_ms": 4.997,
+          "max_ms": 5.1614,
+          "checksum": 2178309
+        },
+        "sum_loop": {
+          "median_ms": 0.5401,
+          "min_ms": 0.5241,
+          "max_ms": 0.5692,
+          "checksum": 999899587
+        },
+        "adt_eval": {
+          "median_ms": 0.0131,
+          "min_ms": 0.0127,
+          "max_ms": 0.015,
+          "checksum": 66970
+        },
+        "struct_update": {
+          "median_ms": 0.2748,
+          "min_ms": 0.2546,
+          "max_ms": 0.2965,
+          "checksum": 506498624
+        },
+        "list_pipeline": {
+          "median_ms": 0.2049,
+          "min_ms": 0.1368,
+          "max_ms": 0.2593,
+          "checksum": 299980000
+        },
+        "map_aggregate": {
+          "median_ms": 0.3658,
+          "min_ms": 0.2316,
+          "max_ms": 0.5749,
+          "checksum": 200010000
+        },
+        "map_large": {
+          "median_ms": 1.0445,
+          "min_ms": 0.9587,
+          "max_ms": 1.1223,
+          "checksum": 250024993
+        }
+      }
+    },
+    {
+      "id": "moonbit-js",
+      "label": "MoonBit JS (V8)",
+      "results": {
+        "fib_recursive": {
+          "median_ms": 23.7647,
+          "min_ms": 23.4682,
+          "max_ms": 25.1105,
+          "checksum": 2178309
+        },
+        "sum_loop": {
+          "median_ms": 0.7429,
+          "min_ms": 0.7396,
+          "max_ms": 0.7516,
+          "checksum": 999899587
+        },
+        "adt_eval": {
+          "median_ms": 0.1832,
+          "min_ms": 0.1802,
+          "max_ms": 0.2102,
+          "checksum": 66970
+        },
+        "struct_update": {
+          "median_ms": 0.9457,
+          "min_ms": 0.9397,
+          "max_ms": 0.9894,
+          "checksum": 506498624
+        },
+        "list_pipeline": {
+          "median_ms": 1.7485,
+          "min_ms": 0.7012,
+          "max_ms": 2.123,
+          "checksum": 299980000
+        },
+        "map_aggregate": {
+          "median_ms": 1.4362,
+          "min_ms": 1.3584,
+          "max_ms": 1.7051,
+          "checksum": 200010000
+        },
+        "map_large": {
+          "median_ms": 4.3911,
+          "min_ms": 4.2408,
+          "max_ms": 4.5087,
+          "checksum": 250024993
+        }
+      }
+    },
+    {
+      "id": "go",
+      "label": "Go",
+      "results": {
+        "fib_recursive": {
+          "median_ms": 4.7477,
+          "min_ms": 4.6559,
+          "max_ms": 5.3107,
+          "checksum": 2178309
+        },
+        "sum_loop": {
+          "median_ms": 0.6423,
+          "min_ms": 0.638,
+          "max_ms": 0.6516,
+          "checksum": 999899587
+        },
+        "adt_eval": {
+          "median_ms": 0.0228,
+          "min_ms": 0.0222,
+          "max_ms": 0.0231,
+          "checksum": 66970
+        },
+        "struct_update": {
+          "median_ms": 0.412,
+          "min_ms": 0.4079,
+          "max_ms": 0.4172,
+          "checksum": 506498624
+        },
+        "list_pipeline": {
+          "median_ms": 0.0609,
+          "min_ms": 0.0597,
+          "max_ms": 0.0662,
+          "checksum": 299980000
+        },
+        "map_aggregate": {
+          "median_ms": 0.2005,
+          "min_ms": 0.1969,
+          "max_ms": 0.2103,
+          "checksum": 200010000
+        },
+        "map_large": {
+          "median_ms": 0.8704,
+          "min_ms": 0.8087,
+          "max_ms": 0.9823,
+          "checksum": 250024993
+        }
+      }
+    },
+    {
+      "id": "js",
+      "label": "JS (Node V8)",
+      "results": {
+        "fib_recursive": {
+          "median_ms": 11.0386,
+          "min_ms": 10.7205,
+          "max_ms": 11.7341,
+          "checksum": 2178309
+        },
+        "sum_loop": {
+          "median_ms": 0.6196,
+          "min_ms": 0.5855,
+          "max_ms": 0.635,
+          "checksum": 999899587
+        },
+        "adt_eval": {
+          "median_ms": 0.0535,
+          "min_ms": 0.016,
+          "max_ms": 0.2373,
+          "checksum": 66970
+        },
+        "struct_update": {
+          "median_ms": 0.3382,
+          "min_ms": 0.32,
+          "max_ms": 0.4493,
+          "checksum": 506498624
+        },
+        "list_pipeline": {
+          "median_ms": 0.2835,
+          "min_ms": 0.2191,
+          "max_ms": 0.368,
+          "checksum": 299980000
+        },
+        "map_aggregate": {
+          "median_ms": 0.217,
+          "min_ms": 0.2114,
+          "max_ms": 0.2466,
+          "checksum": 200010000
+        },
+        "map_large": {
+          "median_ms": 0.6588,
+          "min_ms": 0.6337,
+          "max_ms": 0.7205,
+          "checksum": 250024993
+        }
+      }
+    },
+    {
+      "id": "python",
+      "label": "Python 3",
+      "results": {
+        "fib_recursive": {
+          "median_ms": 165.6551,
+          "min_ms": 164.1565,
+          "max_ms": 166.1962,
+          "checksum": 2178309
+        },
+        "sum_loop": {
+          "median_ms": 7.2217,
+          "min_ms": 7.1589,
+          "max_ms": 7.2442,
+          "checksum": 999899587
+        },
+        "adt_eval": {
+          "median_ms": 0.4409,
+          "min_ms": 0.4347,
+          "max_ms": 1.0068,
+          "checksum": 66970
+        },
+        "struct_update": {
+          "median_ms": 15.4548,
+          "min_ms": 15.3773,
+          "max_ms": 15.8188,
+          "checksum": 506498624
+        },
+        "list_pipeline": {
+          "median_ms": 0.8225,
+          "min_ms": 0.8132,
+          "max_ms": 0.8574,
+          "checksum": 299980000
+        },
+        "map_aggregate": {
+          "median_ms": 1.2477,
+          "min_ms": 1.2325,
+          "max_ms": 1.3162,
+          "checksum": 200010000
+        },
+        "map_large": {
+          "median_ms": 3.8016,
+          "min_ms": 3.7918,
+          "max_ms": 3.8266,
+          "checksum": 250024993
+        }
+      }
+    }
+  ]
+}
