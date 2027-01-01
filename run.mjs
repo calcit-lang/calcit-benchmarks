@@ -19,6 +19,13 @@ const WORKLOADS = [
   { id: "list_pipeline", label: "list_pipeline(20k)", expected: 299980000, mbExport: "run_list" },
   { id: "map_aggregate", label: "map_aggregate(20k)", expected: 200010000, mbExport: "run_map" },
   { id: "map_large", label: "map_large(50k,4096)", expected: 250024993, mbExport: "run_map_large" },
+  { id: "binary_trees", label: "binary_trees(12)", expected: 674478, mbExport: "run_binary_trees" },
+  { id: "nbody", label: "nbody(10000)", expected: -169016442, mbExport: "run_nbody" },
+  { id: "spectral_norm", label: "spectral_norm(60)", expected: 1274206093, mbExport: "run_spectral_norm" },
+  { id: "fannkuch", label: "fannkuch(8)", expected: 1616022, mbExport: "run_fannkuch" },
+  { id: "queens", label: "queens(10)", expected: 724, mbExport: "run_queens" },
+  { id: "sieve", label: "sieve(50000)", expected: 5133, mbExport: "run_sieve" },
+  { id: "brainfuck", label: "brainfuck", expected: 224623230, mbExport: "run_brainfuck" },
 ];
 
 const args = process.argv.slice(2);
@@ -152,6 +159,13 @@ if (shouldRun("calcit-js")) {
     list_pipeline: () => mod.list_pipeline(20000),
     map_aggregate: () => mod.map_aggregate(20000),
     map_large: () => mod.map_large(50000, 4096),
+    binary_trees: () => mod.binary_trees(12),
+    nbody: () => mod.nbody(10000),
+    spectral_norm: () => mod.spectral_norm(60),
+    fannkuch: () => mod.fannkuch(8),
+    queens: () => mod.queens(10),
+    sieve: () => mod.sieve(50000),
+    brainfuck: () => mod.brainfuck(),
   });
   targets.push({ id: "calcit-js", label: "Calcit JS (V8)", results });
 }

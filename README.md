@@ -1,33 +1,40 @@
 # calcit-benchmarks（实验性跨语言与跨后端微基准）
 
-在 <a href="https://repo.calcit-lang.org/calcit-viewer/?repo=calcit-lang/calcit-benchmarks" target="_blank" rel="noopener noreferrer">Calcit Viewer</a> 中在线浏览本仓库的 `calcit.cirru` 源码。
+在 <a href="https://viewer.calcit-lang.org/?repo=calcit-lang/calcit-benchmarks" target="_blank" rel="noopener noreferrer">Calcit Viewer</a> 中在线浏览本仓库的 `calcit.cirru` 源码。
 
 > **状态与定位**：`experimental`（实验性微基准对比仓库，**非生产性能结论**，不随业务功能发布库版本）。
 >
 > - **职责**：独立维护 Calcit 多后端（WASI 0.3 Perceus RC、Typed Core JS、Native 解释器）与新生代/主流编程语言（Rust、MoonBit、Go、Node.js V8、Python 3）在统一算法与确定性校验和下的对照代码、运行脚本及历史评测记录（`results/`）。
 > - **非职责**：Calcit 编译器、运行时与三端语义一致性门禁的唯一事实来源仍位于主仓库 [`calcit-lang/calcit`](https://github.com/calcit-lang/calcit)（主仓库仅保留针对 Calcit 自身的回归测试，不存放其他语言的对照代码或评测报告）。
 
-## 7 个基准负载
+## 14 个基准负载
 
 Calcit 实现位于根目录 `calcit.cirru`，每个负载均具备显式静态类型签名与定义级 `:tests`：
 
 | 负载 | 规模 | 确定性校验和 | 主要考察维度 |
 | --- | --- | ---: | --- |
-| `fib_recursive` | `n = 32` | `2178309` | 递归函数调用栈与标量算术 |
+| `fib_recursive` | `n = 32` | `2178309` | 递归函数调用栈与标量整数算术（含 Perceus WASM `$i64` 伴生递归 worker） |
 | `sum_loop` | `n = 200,000` | `999899587` | 尾递归 / 紧凑循环代码生成与取模吞吐 |
-| `adt_eval` | `depth = 14` | `66970` | 递归代数数据类型（`defenum`）、穷尽 `match` 与堆对象分配/回收（Perceus RC / GC / `Box`） |
-| `struct_update` | `n = 50,000` | `506498624` | 不可变 6 字段名义结构体（`defstruct`）分配与字段读取 |
-| `list_pipeline` | `n = 20,000` | `299980000` | 持久化不可变 `List` 构建（含线性循环 COW）与高阶 `.filter` / `.map` / `.fold` |
+| `adt_eval` | `depth = 14` | `66970` | 递归代数数据类型（`defenum`）、穷尽 `match` 借用载荷消除与安全整数区间取模 |
+| `struct_update` | `n = 50,000` | `506498624` | 不可变 6 字段名义结构体（`defstruct`）尾循环标量化更新与字段读取 |
+| `list_pipeline` | `n = 20,000` | `299980000` | 持久化不可变 `List` 构建与单次使用 `let` 绑定 `.filter` / `.map` / `.fold` 流融合 |
 | `map_aggregate` | `n = 20,000`（256 桶） | `200010000` | 中等规模持久化 `Map` 读写聚合与 `Option` 解包 |
 | `map_large` | `n = 50,000`（4,096 桶） | `250024993` | 大键集持久化 `Map` 哈希桶扩容、随机查找与原地写时复制吞吐 |
+| `binary_trees` | `max_depth = 12` | `674478` | CLBG 二叉树：深度 12 完整二叉树的高频构建、递归遍历校验与堆内存分配/回收（Perceus RC / GC / `Box`） |
+| `nbody` | `steps = 10,000` | `-169016442` | CLBG 五体太阳系辛积分：`dt = 0.01` 的双层循环浮点算术、`sqrt` 与 `List<Body>` 结构体状态步进 |
+| `spectral_norm` | `n = 60`（10 轮幂迭代） | `1274206093` | CLBG 谱范数：稠密矩阵向量乘 `A^T A v` 双层循环浮点除加与序列随机读取 |
+| `fannkuch` | `n = 8` | `1616022` | CLBG 煎饼翻转枚举：遍历 `8!` 全排列的前缀反转、左旋步进与高频 `List` 随机读写 |
+| `queens` | `n = 10` | `724` | Are We Fast Yet? 八皇后扩展：深度回溯递归搜索与行/对角线布尔 `List` 状态更新 |
+| `sieve` | `n = 50,000` | `5133` | 埃拉托斯特尼素数筛：嵌套循环下长持久化 `List<Bool>` 按步长随机 `.get` / `.assoc` 标记与统计 |
+| `brainfuck` | 256 格纸带循环程序 | `224623230` | Brainfuck 字节码解释器：括号跳转表构建、指令分发循环、纸带 `.assoc` 更新与滚动哈希输出 |
 
 ## 运行与验证命令
 
 ```bash
-# 安装依赖（Calcit >= 0.78.0）
+# 安装依赖（Calcit >= 0.84.0）
 yarn install
 
-# 验证 Calcit Snapshot 严格类型与 Native / JS / WASM 三端测试一致性
+# 验证 Calcit Snapshot 严格类型与 Native / JS / WASM 三端测试一致性（18 项测试 × 3 后端 = 54 项断言）
 yarn test:calcit
 
 # 运行本机已安装的全部语言对照（未安装的工具链会自动跳过）
@@ -40,23 +47,57 @@ yarn bench:json
 CALCIT_BIN=/path/to/calcit node run.mjs --only=calcit-wasi,calcit-js,moonbit-wasm-gc,moonbit-js,rust
 ```
 
-## 最新实测基线（Apple M5 Max，2026-12-26，Calcit 0.80.5）
+## 最新实测基线（Apple M5 Max，2027-01-01，Calcit 0.84.1 Round 2）
 
-完整原始输出与 JSON 记录见 `results/2026-12-26-m5-max-0.80.5.md` 与 `results/2026-12-26-m5-max-0.80.5.json`（含 [`calcit#3808`](https://github.com/calcit-lang/calcit/pull/3808) Perceus WASM / Typed JS 循环与结构体热路径优化、[`calcit#3817`](https://github.com/calcit-lang/calcit/pull/3817) Typed Core JS `Map` 单次查找 + `let` 绑定 `loop` 展开 + `List` 高阶内联、[`calcit#3818`](https://github.com/calcit-lang/calcit/pull/3818) Native 解释器零分配惰性调用栈与连续作用域复用，以及 [`calcit#3821`](https://github.com/calcit-lang/calcit/pull/3821) Perceus WASM 小函数内联、尾循环名义结构体标量化 SROA、安全整数区间 `.rem` 与受支配 SSA `Map` 单次槽位复用；历史阶段基线保存在 `results/2026-12-24-m5-max-*.{md,json}` 与 `results/2026-12-26-m5-max-0.80.x-post-js-native.{md,json}`，单位 `ms`，越低越好，1 次热身 + 5 次采样取中位数）：
+完整原始输出与 JSON 记录见 `results/2027-01-01-m5-max-0.84.1.md` 与 `results/2027-01-01-m5-max-0.84.1.json`（历史基线保存在 `results/2026-12-24-m5-max-*.{md,json}` 与 `results/2026-12-26-m5-max-*.{md,json}`，单位 `ms`，越低越好，1 次热身 + 5 次采样取中位数，14 × 9 = 126 项校验和全部验证一致）：
 
 | Workload | Calcit WASI 0.3 | Calcit JS (V8) | Calcit Native | Rust (-O) | MoonBit WASM-GC | MoonBit JS (V8) | Go | JS (Node V8) | Python 3 |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `fib_recursive(32)` | 9.82 | 11.35 | 423.30 | 3.09 | 5.78 | 23.44 | 4.59 | 11.03 | 171.04 |
-| `sum_loop(200k)` | 0.565 | 0.604 | 15.41 | 0.543 | 0.590 | 0.731 | 0.615 | 0.583 | 7.31 |
-| `adt_eval(14)` | 0.022 | 0.038 | 0.527 | 0.033 | 0.017 | 0.182 | 0.021 | 0.035 | 0.439 |
-| `struct_update(50k)` | 0.151 | 0.338 | 38.99 | 0.162 | 0.287 | 0.978 | 0.420 | 0.331 | 15.59 |
-| `list_pipeline(20k)` | 0.132 | 0.204 | 6.07 | 0.046 | 0.206 | 1.77 | 0.064 | 0.282 | 0.823 |
-| `map_aggregate(20k)` | 0.186 | 0.273 | 10.43 | 0.229 | 0.366 | 1.42 | 0.207 | 0.225 | 1.30 |
-| `map_large(50k,4096)` | 0.621 | 0.875 | 34.39 | 0.643 | 1.06 | 4.41 | 0.871 | 0.681 | 3.81 |
+| `fib_recursive(32)` | 6.83 | 11.26 | 470.62 | 3.11 | 4.92 | 23.14 | 4.61 | 10.93 | 163.25 |
+| `sum_loop(200k)` | 0.565 | 0.569 | 10.05 | 0.548 | 0.522 | 0.736 | 0.634 | 0.625 | 7.20 |
+| `adt_eval(14)` | 0.021 | 0.038 | 0.495 | 0.033 | 0.013 | 0.179 | 0.021 | 0.036 | 0.439 |
+| `struct_update(50k)` | 0.151 | 0.320 | 19.33 | 0.162 | 0.314 | 0.918 | 0.408 | 0.341 | 15.03 |
+| `list_pipeline(20k)` | 0.144 | 0.149 | 5.08 | 0.046 | 0.205 | 1.74 | 0.057 | 0.278 | 0.816 |
+| `map_aggregate(20k)` | 0.185 | 0.267 | 9.74 | 0.225 | 0.366 | 1.39 | 0.177 | 0.222 | 1.32 |
+| `map_large(50k,4096)` | 0.607 | 0.871 | 30.52 | 0.629 | 1.01 | 4.28 | 0.841 | 0.706 | 3.77 |
+| `binary_trees(12)` | 6.28 | 5.77 | 129.74 | 6.44 | 1.46 | 2.91 | 4.53 | 2.77 | 46.19 |
+| `nbody(10000)` | 3.39 | 2.37 | 403.97 | 0.338 | 0.303 | 0.426 | 0.275 | 0.393 | 24.76 |
+| `spectral_norm(60)` | 0.303 | 0.225 | 157.51 | 0.052 | 0.095 | 0.295 | 0.060 | 0.160 | 10.94 |
+| `fannkuch(8)` | 3.87 | 6.89 | 1462.42 | 1.01 | 1.26 | 2.27 | 0.985 | 1.17 | 29.61 |
+| `queens(10)` | 2.48 | 2.46 | 555.15 | 0.950 | 1.04 | 1.78 | 0.926 | 1.61 | 11.92 |
+| `sieve(50000)` | 0.356 | 2.31 | 160.64 | 0.052 | 0.150 | 0.327 | 0.044 | 0.262 | 1.62 |
+| `brainfuck` | 0.736 | 0.648 | 377.50 | 0.147 | 0.202 | 0.391 | 0.123 | 0.200 | 7.80 |
+
+## `0.84.0` 至 `0.84.1`（Round 2）编译器与解释器优化汇总
+
+`0.84.1` 两轮优化共同落地了八项跨层改进：
+- **Round 1**：Typed IR `List` `fold` 降级与单次使用 `let` 绑定列表流融合；Perceus WASM `.rem` 安全整数上界传播与纯标量自递归 `$f$i64` 伴生 worker；Perceus WASM 穷尽 `match` 只读借用载荷 `Dup`/`Drop` 消除与标量捕获高阶闭包内联；Native `TypedIrEvaluator` 结构体位置提示、标量算术快路径与定长直接调用栈帧复用。
+- **Round 2**：Typed IR 将静态类型 `List`/`Buffer` 上的 `(.unwrap-or (.get coll idx) default)` 融合为免 `Option` 装箱的 `.get-or`；Typed Core JS 扩展线性循环写时复制（覆盖 `TraitCall`、链式 `.assoc`/`.append` 与条件 `if` 分支）并内联 `List`/`Buffer` `.get-or`；Perceus WASM 引入原生 `i64` `List` `.assoc` 索引、惰性零 RC 开销 `.get-or` 默认值与循环不变量参数步长 `i64` 提升；Native `TypedIrEvaluator` 补齐 `List` `.assoc`、`Lookup`/`Sequence` 零分配 `TraitCall` 及结构体字段/`List` `.get-or` 非装箱数值求值快路径。
+
+14 项负载的几何平均总加速比达到 **Calcit WASI 0.3 `1.64x`**（Round 1 `1.05x`）、**Calcit JS (V8) `2.55x`**（Round 1 `1.08x`，其中 `sieve` 达 **`1058.28x`**、`brainfuck` 达 **`14.47x`**）、**Calcit Native `1.37x`**（Round 1 `1.30x`）：
+
+| Workload | WASI 0.84.0 | WASI 0.84.1 (R2) | WASI 总加速比 | JS 0.84.0 | JS 0.84.1 (R2) | JS 总加速比 | Native 0.84.0 | Native 0.84.1 (R2) | Native 总加速比 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `fib_recursive(32)` | 9.45 | 6.83 | **1.38x** | 10.80 | 11.26 | 0.96x | 677.39 | 470.62 | **1.44x** |
+| `sum_loop(200k)` | 0.580 | 0.565 | 1.03x | 0.571 | 0.569 | 1.00x | 18.01 | 10.05 | **1.79x** |
+| `adt_eval(14)` | 0.024 | 0.021 | **1.13x** | 0.041 | 0.038 | 1.07x | 0.786 | 0.495 | **1.59x** |
+| `struct_update(50k)` | 0.154 | 0.151 | 1.02x | 0.339 | 0.320 | 1.06x | 43.83 | 19.33 | **2.27x** |
+| `list_pipeline(20k)` | 0.127 | 0.144 | 0.89x | 0.150 | 0.149 | 1.00x | 6.72 | 5.08 | **1.32x** |
+| `map_aggregate(20k)` | 0.176 | 0.185 | 0.95x | 0.254 | 0.267 | 0.95x | 10.87 | 9.74 | **1.12x** |
+| `map_large(50k,4096)` | 0.610 | 0.607 | 1.00x | 0.764 | 0.871 | 0.88x | 39.04 | 30.52 | **1.28x** |
+| `binary_trees(12)` | 7.37 | 6.28 | **1.17x** | 5.60 | 5.77 | 0.97x | 149.69 | 129.74 | **1.15x** |
+| `nbody(10000)` | 5.33 | 3.39 | **1.57x** | 4.67 | 2.37 | **1.97x** | 530.89 | 403.97 | **1.31x** |
+| `spectral_norm(60)` | 1.20 | 0.303 | **3.95x** | 0.870 | 0.225 | **3.86x** | 246.38 | 157.51 | **1.56x** |
+| `fannkuch(8)` | 12.33 | 3.87 | **3.19x** | 14.78 | 6.89 | **2.15x** | 2013.27 | 1462.42 | **1.38x** |
+| `queens(10)` | 5.75 | 2.48 | **2.31x** | 5.50 | 2.46 | **2.24x** | 653.50 | 555.15 | **1.18x** |
+| `sieve(50000)` | 1.30 | 0.356 | **3.66x** | 2443.36 | 2.31 | **1058.28x** | 166.14 | 160.64 | 1.03x |
+| `brainfuck` | 2.82 | 0.736 | **3.83x** | 9.38 | 0.648 | **14.47x** | 427.31 | 377.50 | **1.13x** |
+| **14 项几何平均** | — | — | **1.64x** | — | — | **2.55x** | — | — | **1.37x** |
 
 ## 限制
 
 - Calcit 的 `List` 与 `Map` 为持久化不可变语义（尾递归不逃逸累加器在编译期特化为写时复制原地复用），而其他对照语言使用各自惯用的可变集合（`Vec`/`HashMap`、`Array`/`Map`、`slice`/`map`、`list`/`dict`）。
-- Calcit 的 `Number` 在三端统一为 IEEE-754 `f64`，Rust、MoonBit 与 Go 对照代码使用 `i64`（所有中间值均非负且控制在 `10^9 + 7` 模数内以保证精确等价）。
+- Typed Core JS 后端将 `List` 表示为原生 JS `Array`，仅对静态可证不逃逸的尾循环累加器（含条件分支与链式更新）做编译期原地写时复制，跨函数逃逸或非尾递归路径仍按不可变语义浅拷贝数组，而 Perceus WASI 通过运行期引用计数唯一性检查实现动态原地更新。
+- Calcit 的 `Number` 在三端统一为 IEEE-754 `f64`，Rust、MoonBit 与 Go 的整数基准对照代码使用 `i64`（所有中间值均控制在精确安全整数或一致的 IEEE-754 双精度范围内以保证跨 9 个目标校验和完全一致）。
 - 计时口径为进程内热身后 5 次采样的中位数，不包含进程启动与 AOT/JIT 编译耗时。
 - 微基准受 CPU 睿频、JIT 内联阈值与数据规模影响显著，仅用于追踪后端演进趋势与定位短板，不代表真实业务全链路吞吐。
