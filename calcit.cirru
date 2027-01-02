@@ -91,18 +91,16 @@
                   stack empty-stack
                 if (>= i n) jumps $ let
                     ch $ .unwrap-or (.get code i) 0
-                  cond
-                      = ch 91
-                      recur (+ i 1) jumps $ .append stack i
-                    (= ch 93)
-                      let
-                          top-idx $ - (count stack) 1
-                          j $ .unwrap-or (.get stack top-idx) 0
-                          next-stack $ .slice stack 0 $ Some top-idx
-                        recur (+ i 1)
-                          .assoc (.assoc jumps i j) j i
-                          , next-stack
-                    true $ recur (+ i 1) jumps stack
+                  match ch
+                    91 $ recur (+ i 1) jumps $ .append stack i
+                    93 $ let
+                        top-idx $ - (count stack) 1
+                        j $ .unwrap-or (.get stack top-idx) 0
+                        next-stack $ .slice stack 0 $ Some top-idx
+                      recur (+ i 1)
+                        .assoc (.assoc jumps i j) j i
+                        , next-stack
+                    _ $ recur (+ i 1) jumps stack
           :schema $ quote $ Fn (List Number)
             -> $ List Number
         'bf-parse-code $ %{} 'CodeEntry
@@ -156,44 +154,37 @@
                 if (>= ip n) h $ let
                     ch $ .unwrap-or (.get code ip) 0
                     cell $ .unwrap-or (.get tape dp) 0
-                  cond
-                      = ch 43
-                      recur (+ ip 1) dp
-                        .assoc tape dp $ .rem (+ cell 1) 256
-                        , h
-                    (= ch 45)
-                      recur (+ ip 1) dp
-                        .assoc tape dp $ .rem (+ cell 255) 256
-                        , h
-                    (= ch 62)
-                      recur (+ ip 1)
-                        .rem (+ dp 1) 256
-                        , tape h
-                    (= ch 60)
-                      recur (+ ip 1)
-                        .rem (+ dp 255) 256
-                        , tape h
-                    (= ch 46)
-                      recur (+ ip 1) dp tape $ .rem
-                        + (* h 31) cell
-                        , 1000000007
-                    (= ch 91)
-                      if (= cell 0)
-                        recur
-                          +
-                            .unwrap-or (.get jumps ip) ip
-                            , 1
-                          , dp tape h
-                        recur (+ ip 1) dp tape h
-                    (= ch 93)
-                      if (not= cell 0)
-                        recur
-                          +
-                            .unwrap-or (.get jumps ip) ip
-                            , 1
-                          , dp tape h
-                        recur (+ ip 1) dp tape h
-                    true $ recur (+ ip 1) dp tape h
+                  match ch
+                    43 $ recur (+ ip 1) dp
+                      .assoc tape dp $ .rem (+ cell 1) 256
+                      , h
+                    45 $ recur (+ ip 1) dp
+                      .assoc tape dp $ .rem (+ cell 255) 256
+                      , h
+                    62 $ recur (+ ip 1)
+                      .rem (+ dp 1) 256
+                      , tape h
+                    60 $ recur (+ ip 1)
+                      .rem (+ dp 255) 256
+                      , tape h
+                    46 $ recur (+ ip 1) dp tape $ .rem
+                      + (* h 31) cell
+                      , 1000000007
+                    91 $ if (= cell 0)
+                      recur
+                        +
+                          .unwrap-or (.get jumps ip) ip
+                          , 1
+                        , dp tape h
+                      recur (+ ip 1) dp tape h
+                    93 $ if (not= cell 0)
+                      recur
+                        +
+                          .unwrap-or (.get jumps ip) ip
+                          , 1
+                        , dp tape h
+                      recur (+ ip 1) dp tape h
+                    _ $ recur (+ ip 1) dp tape h
           :schema $ quote $ Fn (-> Number)
           :tests $ [] $ %{} 'TestEntry (:name |small)
             :code $ quote $ assert= 224623230 (brainfuck)
